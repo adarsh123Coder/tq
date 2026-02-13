@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hall of Fame | Edu Quest</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto+Mono:wght@300;400;600&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>') 0 24, auto !important;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #0a0f18;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        .heading-font { font-family: 'Bebas Neue', cursive; }
+        .mono-font { font-family: 'Roboto Mono', monospace; }
+        .space-font { font-family: 'Space Grotesk', sans-serif; }
+        .poppins-font { font-family: 'Poppins', sans-serif; }
+        .bg-ultra { background: radial-gradient(circle at 50% -20%, #1e293b 0%, #0a0f18 80%); }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(96, 165, 250, 0.3);
+            transform: translateY(-8px);
+            box-shadow: 0 20px 50px rgba(96, 165, 250, 0.15);
+        }
+
+        .gradient-text {
+            background: linear-gradient(to bottom right, #60a5fa, #c084fc, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gradient-gold {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade-in { animation: fadeIn 0.6s ease-out forwards; }
+
+        .header-nav {
+            position: fixed;
+            top: 20px;
+            right: 30px;
+            z-index: 100;
+            display: flex;
+            gap: 12px;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:hover {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: #60a5fa;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn.home:hover {
+            background: rgba(34, 197, 94, 0.2);
+            border-color: #22c55e;
+        }
+
+        .admin-banner {
+            background: linear-gradient(135deg, rgba(96, 165, 250, 0.15), rgba(196, 132, 252, 0.15));
+            border: 2px solid rgba(96, 165, 250, 0.3);
+            border-radius: 24px;
+            padding: 32px;
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .admin-banner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #60a5fa, transparent);
+        }
+
+        .admin-header {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 20px;
+        }
+
+        .admin-avatar {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            box-shadow: 0 0 30px rgba(251, 191, 36, 0.3);
+        }
+
+        .admin-info h2 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .admin-info p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .admin-stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        .admin-stat {
+            background: rgba(96, 165, 250, 0.1);
+            border: 1px solid rgba(96, 165, 250, 0.2);
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .admin-stat-value {
+            background: linear-gradient(135deg, #60a5fa, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .podium-card {
+            background: linear-gradient(135deg, rgba(96, 165, 250, 0.1), rgba(196, 132, 252, 0.1));
+            border: 2px solid rgba(96, 165, 250, 0.2);
+            border-radius: 20px;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .podium-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #60a5fa, transparent);
+        }
+
+        .rank-badge {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 24px;
+            margin-bottom: 16px;
+        }
+
+        .rank-1 {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #000;
+            box-shadow: 0 0 30px rgba(251, 191, 36, 0.4);
+        }
+
+        .rank-2 {
+            background: linear-gradient(135deg, #c0c0c0, #a8a8a8);
+            color: #000;
+            box-shadow: 0 0 25px rgba(192, 192, 192, 0.3);
+        }
+
+        .rank-3 {
+            background: linear-gradient(135deg, #cd7f32, #b8651d);
+            color: #fff;
+            box-shadow: 0 0 25px rgba(205, 127, 50, 0.3);
+        }
+
+        .rank-other {
+            background: linear-gradient(135deg, #8b5cf6, #6366f1);
+            color: #fff;
+            box-shadow: 0 0 25px rgba(99, 102, 241, 0.3);
+        }
+
+        .info-badge {
+            display: inline-block;
+            background: rgba(96, 165, 250, 0.15);
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin: 8px 4px 8px 0;
+            transition: all 0.3s ease;
+        }
+
+        .info-badge:hover {
+            background: rgba(96, 165, 250, 0.25);
+            border-color: rgba(96, 165, 250, 0.5);
+            transform: scale(1.05);
+        }
+
+        .subject-tag {
+            display: inline-block;
+            background: linear-gradient(135deg, rgba(196, 132, 252, 0.2), rgba(96, 165, 250, 0.2));
+            border: 1px solid rgba(196, 132, 252, 0.3);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #c084fc;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .empty-state-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            opacity: 0.6;
+        }
+
+        .btn-action {
+            background: linear-gradient(135deg, rgba(96, 165, 250, 0.1), rgba(196, 132, 252, 0.1));
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        .btn-action:hover {
+            background: linear-gradient(135deg, rgba(96, 165, 250, 0.2), rgba(196, 132, 252, 0.2));
+            border-color: rgba(96, 165, 250, 0.6);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(96, 165, 250, 0.2);
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(96, 165, 250, 0.2);
+            border-top: 4px solid #60a5fa;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 16px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60a5fa, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+.rank-circle {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 24px;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 0 15px rgba(96, 165, 250, 0.3);
+}
+        .stat-label {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .glass-card { padding: 16px !important; }
+            .podium-card { padding: 16px; }
+            .rank-badge { width: 50px; height: 50px; font-size: 20px; }
+            .admin-banner { padding: 20px; }
+            .admin-header { flex-direction: column; gap: 16px; }
+            .admin-avatar { width: 80px; height: 80px; font-size: 40px; }
+            .admin-info h2 { font-size: 24px; }
+            .header-nav {
+                right: 15px;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+            .nav-btn {
+                padding: 10px 14px;
+                font-size: 9px;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-ultra">
+    
+    <!-- Header Navigation -->
+    <div class="header-nav">
+        <button onclick="goToIndex()" class="nav-btn home">
+            <i class="fas fa-home"></i> Home
+        </button>
+    </div>
+
+    <header class="text-center z-10 pt-10 pb-8 px-6">
+        <h1 class="heading-font text-6xl md:text-8xl leading-none tracking-tighter mb-2 gradient-text">
+            Hall of Fame
+        </h1>
+        <p class="poppins-font text-gray-400 text-sm uppercase tracking-[0.2em] font-light">Honoring the Legends of Edu Quest</p>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-6 pb-16">
+        
+        <!-- Loading State -->
+        <div id="loading-state" class="text-center py-20">
+            <div class="loading-spinner mx-auto mb-6"></div>
+            <p class="text-gray-400 text-sm space-font">Loading Hall of Fame...</p>
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden empty-state">
+            <div class="empty-state-icon">📭</div>
+            <h2 class="heading-font text-4xl mb-4">No Legends Yet</h2>
+            <p class="text-gray-400 mb-8">Be the first to join the Hall of Fame!</p>
+            <button onclick="goBackToQuiz()" class="btn-action">
+                <i class="fas fa-arrow-left"></i> Start Quiz
+            </button>
+        </div>
+
+        <!-- Admin Banner -->
+        <div id="admin-banner" class="hidden admin-banner">
+            <div class="admin-header">
+                <div class="admin-avatar">👨‍💼</div>
+                <div class="admin-info">
+                    <h2>Admin Adarsh Sharma</h2>
+                    <p>Founder & Creator</p>
+                    <div class="admin-stats">
+                        <div class="admin-stat">
+                            <span>Subject:</span>
+                            <span class="admin-stat-value">All</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hall of Fame Grid -->
+        <div id="hof-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 hidden">
+            <!-- Cards will be dynamically inserted here -->
+        </div>
+
+        <!-- Stats Section -->
+        <div id="stats-section" class="glass-card p-8 rounded-2xl mt-12 hidden">
+            <h2 class="heading-font text-3xl mb-8">Hall Statistics</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="stat-item glass-card p-6 rounded-xl">
+                    <div class="stat-value" id="total-legends">0</div>
+                    <div class="stat-label">Total Legends</div>
+                </div>
+                <div class="stat-item glass-card p-6 rounded-xl">
+                    <div class="stat-value" id="top-role">—</div>
+                    <div class="stat-label">Most Common Role</div>
+                </div>
+                <div class="stat-item glass-card p-6 rounded-xl">
+                    <div class="stat-value" id="last-updated">—</div>
+                    <div class="stat-label">Last Update</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row justify-center gap-4 mt-12">
+            <button onclick="goBackToQuiz()" class="btn-action">
+                <i class="fas fa-play"></i> Home
+            </button>
+        </div>
+    </main>
+
+    <script>
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diff = now - date;
+            const minutes = Math.floor(diff / 60000);
+            const hours = Math.floor(diff / 3600000);
+            const days = Math.floor(diff / 86400000);
+
+            if (minutes < 1) return 'just now';
+            if (minutes < 60) return `${minutes}m ago`;
+            if (hours < 24) return `${hours}h ago`;
+            if (days < 7) return `${days}d ago`;
+            return date.toLocaleDateString();
+        }
+
+        function getMedalEmoji(rank) {
+            if (rank === 1) return '🥇';
+            if (rank === 2) return '🥈';
+            if (rank === 3) return '🥉';
+            return `🎖️`;
+        }
+
+        function getRankClass(rank) {
+            if (rank === 1) return 'rank-1';
+            if (rank === 2) return 'rank-2';
+            if (rank === 3) return 'rank-3';
+            return 'rank-other';
+        }
+
+        function loadHallOfFame() {
+            // Get all records from localStorage
+            const allRecords = JSON.parse(localStorage.getItem('eduQuest_all_records')) || [];
+
+            document.getElementById('loading-state').classList.add('hidden');
+
+            if (allRecords.length === 0) {
+                document.getElementById('empty-state').classList.remove('hidden');
+                return;
+            }
+
+            // Show admin banner
+            document.getElementById('admin-banner').classList.remove('hidden');
+
+            renderHallOfFame(allRecords);
+            renderStats(allRecords);
+        }
+
+ // Sirf number return karega ab
+function getRankText(rank) {
+    return rank; 
+}
+
+function renderHallOfFame(data) {
+    const grid = document.getElementById('hof-grid');
+    grid.innerHTML = '';
+
+    data.forEach((entry, index) => {
+        const rank = index + 1;
+        const roleDisplay = entry.userRole === 'student' ? '👨‍🎓 Student' :
+                           entry.userRole === 'teacher' ? '👨‍🏫 Teacher' : '👨‍👩‍👧 Parent';
+        const greedMode = entry.greedMode || false;
+        
+        const card = document.createElement('div');
+        card.className = `podium-card animate-fade-in`;
+        card.style.animationDelay = `${index * 0.1}s`;
+        card.innerHTML = `
+            <div class="flex items-start justify-between mb-4">
+                <div class="rank-circle ${getRankClass(rank)}">
+                    ${getRankText(rank)}
+                </div>
+                ${greedMode ? '<div class="text-xs bg-red-500/20 border border-red-500/50 px-2 py-1 rounded-full">GREED MODE</div>' : ''}
+            </div>
+        
+            <h3 class="text-xl font-bold mb-2 poppins-font line-clamp-2">
+                ${entry.userName || 'Anonymous Legend'}
+            </h3>
+            
+            <div class="flex gap-2 mb-4">
+                <div class="info-badge">
+                    ${roleDisplay}
+                </div>
+                ${greedMode ? '<div class="info-badge bg-red-500/20 border border-red-500/50">Greed Mode</div>' : ''}
+            </div>
+
+            <div class="border-t border-white/10 mt-4 pt-4">
+                <p class="text-xs text-gray-500">
+                    <i class="fas fa-clock mr-2"></i> ${formatDate(entry.timestamp)}
+                </p>
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+
+    grid.classList.remove('hidden');
+}
+
+
+        function renderStats(data) {
+            const totalLegends = data.length;
+            
+            const roleCounts = {};
+            data.forEach(d => {
+                roleCounts[d.userRole] = (roleCounts[d.userRole] || 0) + 1;
+            });
+            const topRole = Object.keys(roleCounts).reduce((a, b) => roleCounts[a] > roleCounts[b] ? a : b, 'student');
+            const lastUpdate = data[data.length - 1]?.timestamp ? formatDate(data[data.length - 1].timestamp) : '—';
+
+            document.getElementById('total-legends').innerText = totalLegends;
+            document.getElementById('top-role').innerText = topRole === 'student' ? 'Student' : topRole === 'teacher' ? 'Teacher' : 'Parent';
+            document.getElementById('last-updated').innerText = lastUpdate;
+
+            document.getElementById('stats-section').classList.remove('hidden');
+        }
+
+        function goToIndex() {
+            window.location.href = 'index.html';
+        }
+
+        function goBackToQuiz() {
+            window.location.href = 'index.html';
+        }
+
+        // Debug function to clear localStorage
+        function clearLocalStorage() {
+            localStorage.removeItem('eduQuest_all_records');
+            localStorage.removeItem('userName');
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('lifelinesUsed');
+            loadHallOfFame();
+        }
+
+        window.onload = loadHallOfFame;
+    </script>
+</body>
+</html>

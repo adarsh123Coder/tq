@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edu Quest | Legend Module</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto+Mono:wght@300;400;600&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>') 0 24, auto !important;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0f18;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        
+        .heading-font { font-family: 'Bebas Neue', cursive; }
+        .mono-font { font-family: 'Roboto Mono', monospace; }
+        .space-font { font-family: 'Space Grotesk', sans-serif; }
+        .bg-ultra { background: radial-gradient(circle at 50% -20%, #1e293b 0%, #0a0f18 80%); }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .gradient-text {
+            background: linear-gradient(to bottom right, #60a5fa, #c084fc, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn-action {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .btn-action:hover:not(:disabled) {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: #60a5fa;
+            transform: translateY(-2px);
+        }
+
+        .btn-action:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .btn-option {
+            background: rgba(31, 41, 55, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.2s ease;
+        }
+
+        .btn-option:hover:not(:disabled) {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: #3b82f6;
+        }
+
+        .correct { background: rgba(34, 197, 94, 0.2) !important; border-color: #22c55e !important; }
+        .wrong { background: rgba(239, 68, 68, 0.2) !important; border-color: #ef4444 !important; }
+        
+        @keyframes scaleIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop { animation: scaleIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        
+        .greed-glow {
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.3);
+            border: 2px solid rgba(239, 68, 68, 0.5) !important;
+        }
+
+        .btn-hof {
+            background: linear-gradient(90deg, #fbbf24, #f59e0b, #fbbf24);
+            background-size: 200% auto;
+            color: #000;
+            transition: 0.5s;
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.4);
+        }
+        .btn-hof:hover {
+            background-position: right center;
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(251, 191, 36, 0.6);
+        }
+
+        .salute-emoji {
+            font-size: 120px;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .form-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: white;
+            padding: 14px 18px;
+            border-radius: 16px;
+            width: 100%;
+            outline: none;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+        .form-input:focus {
+            border-color: #60a5fa;
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 20px rgba(96, 165, 250, 0.2);
+            transform: translateY(-2px);
+        }
+        .form-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+            font-weight: 300;
+        }
+        select.form-input {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='rgba(96,165,250,0.8)' stroke-width='2'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 20px;
+            padding-right: 44px;
+        }
+        select.form-input option {
+            background: #0a0f18;
+            color: white;
+            padding: 10px;
+        }
+
+        .form-label {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: rgba(96, 165, 250, 0.8);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .form-wrapper {
+            background: linear-gradient(135deg, rgba(96, 165, 250, 0.05), rgba(196, 132, 252, 0.05));
+            padding: 28px;
+            border-radius: 24px;
+            border: 1px solid rgba(96, 165, 250, 0.15);
+            backdrop-filter: blur(8px);
+        }
+
+        .header-buttons {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+        /* Animation for hiding options in 50:50 */
+/* Modern Poll Bar */
+.poll-container {
+    margin-top: 8px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 4px;
+    height: 6px;
+    overflow: hidden;
+}
+
+.poll-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #60a5fa, #c084fc);
+    transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.poll-label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 9px;
+    color: rgba(255, 255, 255, 0.6);
+    display: flex;
+    justify-content: space-between;
+    margin-top: 4px;
+}
+
+.hide-option {
+    opacity: 0.1;
+    filter: blur(4px);
+    pointer-events: none;
+    transform: scale(0.95);
+    transition: all 0.6s ease;
+}
+
+        .btn-small {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .btn-small:hover {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: #60a5fa;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-ultra flex flex-col items-center p-6">
+
+    <div class="header-buttons">
+        <button onclick="goToIndex()" class="btn-small">
+            <i class="fa fa-home" aria-hidden="true"></i>   Go to Home
+        </button>
+    </div>
+
+    <header class="text-center z-10 my-10">
+        <h1 class="heading-font text-6xl md:text-7xl leading-none tracking-tighter mb-2">
+            Cricket <span class="gradient-text"> Quest</span>
+        </h1>
+        <p id="status-text" class="text-gray-500 text-[10px] uppercase tracking-[0.3em]">Protocol: Evaluation_Active</p>
+    </header>
+
+    <main class="w-full max-w-4xl z-10">
+        <div class="grid grid-cols-4 gap-4 mb-8" id="lifelines-container">
+            <button onclick="use5050()" id="ll-5050" class="btn-action p-3 rounded-xl text-[10px] font-bold uppercase tracking-widest">
+                <i class="fas fa-half-circle mb-1 block text-lg text-blue-400"></i> 50:50
+            </button>
+            <button onclick="useSkip()" id="ll-skip" class="btn-action p-3 rounded-xl text-[10px] font-bold uppercase tracking-widest">
+                <i class="fas fa-forward mb-1 block text-lg text-green-400"></i> Skip
+            </button>
+            <button onclick="usePoll()" id="ll-poll" class="btn-action p-3 rounded-xl text-[10px] font-bold uppercase tracking-widest">
+                <i class="fas fa-users mb-1 block text-lg text-purple-400"></i> Poll
+            </button>
+            <button onclick="showGreedPopup()" id="ll-greed" class="btn-action p-3 rounded-xl text-[10px] font-bold uppercase tracking-widest border-red-500/50">
+                <i class="fas fa-bolt mb-1 block text-lg text-red-500"></i> Greed
+            </button>
+        </div>
+
+        <div id="quiz-card" class="glass-card p-8 md:p-12 rounded-[2.5rem]">
+            <div class="flex justify-between items-center mb-8">
+                <span id="progress" class="text-[10px] text-gray-500 font-bold">Q 1/10</span>
+                <span id="greed-indicator" class="hidden text-[9px] bg-red-600 text-white px-4 py-2 rounded-full uppercase tracking-tighter font-bold animate-pulse">
+                    <i class="fas fa-skull-crossbones"></i> GREED MODE ACTIVE
+                </span>
+            </div>
+            <h2 id="question-text" class="text-xl md:text-2xl font-semibold mb-10 leading-relaxed">Matrix Initializing...</h2>
+            <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <div id="result-screen" class="hidden glass-card p-12 rounded-[3rem] text-center animate-pop">
+            <div class="salute-emoji">🫡</div>
+            <h2 class="heading-font text-5xl md:text-7xl mb-2 gradient-text">YOU ARE LEGEND</h2>
+            <p class="mono-font text-gray-400 text-xs uppercase tracking-[0.3em] mb-8 font-bold">In Cricket, Respect Saluting</p>
+            
+            <div class="form-wrapper w-full max-w-sm mx-auto mb-10">
+                <div class="space-y-6">
+                    <div>
+                        <label class="form-label">Candidate Name</label>
+                        <input type="text" id="user-name" placeholder="Enter your full name..." class="form-input">
+                    </div>
+                    <div>
+                        <label class="form-label">Designated Role</label>
+                        <select id="user-role" class="form-input">
+                            <option value="student">Student / Learner</option>
+                            <option value="teacher">Teacher / Sir</option>
+                            <option value="parent">Parent / Guardian</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="submitAndGoToHOF()" 
+class="btn-hof mono-font w-full py-5 rounded-2xl font-bold uppercase tracking-widest text-[11px]">
+    Save & Go to Hall of Fame
+</button>
+                 <button onclick="resetGame()" class="space-font text-gray-500 text-[10px] font-bold uppercase tracking-widest hover:text-white transition-colors">Retry Protocol</button>
+            </div>
+        </div>
+    </main>
+
+    <div id="greed-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[150] hidden flex items-center justify-center p-6">
+        <div class="glass-card p-10 rounded-[3rem] max-w-md w-full border-red-500/50 animate-pop text-center">
+            <div class="w-20 h-20 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i class="fas fa-skull text-4xl text-red-500"></i>
+            </div>
+            <h2 class="heading-font text-5xl text-red-500 mb-2">Greed Frenzy</h2>
+            <p class="text-gray-300 text-sm mb-8 leading-relaxed">Answer 5 Ultra-hard questions. One wrong move, out of the game.</p>
+            <div class="flex flex-col gap-3">
+                <button onclick="triggerGreed()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-4 rounded-2xl uppercase tracking-widest text-xs">Wanna Continue</button>
+                <button onclick="closeGreedPopup()" class="text-gray-500 text-[10px] uppercase font-bold tracking-widest">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="death-screen" class="fixed inset-0 bg-black/90 z-[200] hidden flex flex-col items-center justify-center text-center p-6">
+        <h2 class="heading-font text-8xl text-red-600 mb-4">You are out</h2>
+        <p class="text-gray-400 uppercase tracking-widest mb-8">Wrong answer</p>
+        <button onclick="resetGame()" class="mono-font text-white border border-white/20 px-8 py-4 rounded-xl text-xs uppercase tracking-widest hover:bg-white hover:text-black transition-all">Retry Protocol</button>
+    </div>
+    <div class="abox"></div>
+
+    <script>
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSound(freqs, duration) {
+        const now = audioContext.currentTime;
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        freqs.forEach((f, i) => oscillator.frequency.setValueAtTime(f, now + (i * 0.1)));
+        gainNode.gain.setValueAtTime(0.3, now);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, now + duration);
+        oscillator.start(now);
+        oscillator.stop(now + duration);
+    }
+
+    const playCorrectSound = () => playSound([523.25, 659.25, 783.99], 0.3);
+    const playWrongSound = () => playSound([300, 200, 100], 0.4);
+
+    // --- CRICKET QUESTIONS DATABASE ---
+const easyDB = [
+    { q: "Who is known as the 'Master Blaster'?", a: ["Virat Kohli", "Sachin Tendulkar", "MS Dhoni", "Brian Lara"], c: 1 },
+    { q: "What does 'LBW' stand for?", a: ["Long Ball Wide", "Leg Before Wicket", "Left Ball Wicket", "Line Beyond Wicket"], c: 1 },
+    { q: "Which country is the home of the Ashes series?", a: ["India", "England", "Australia", "South Africa"], c: 1 }
+];
+
+const midDB = [
+    { q: "Who scored the first ever T20 international century?", a: ["Chris Gayle", "Brendon McCullum", "Aaron Finch", "Rohit Sharma"], c: 0 },
+    { q: "Which player scored the fastest fifty in IPL history?", a: ["Yashasvi Jaiswal", "KL Rahul", "Pat Cummins", "Sunil Narine"], c: 0 },
+    { q: "Which bowler took a hat-trick in the 2007 World Cup?", a: ["Murali", "McGrath", "Malinga", "Brett Lee"], c: 2 },
+    { q: "Most catches in a single ODI World Cup tournament?", a: ["Ricky Ponting", "Mahela Jayawardene", "Daryl Mitchell", "Joe Root"], c: 2 },
+    { q: "Which team won the 2021 ICC Men’s T20 World Cup?", a: ["England", "India", "Australia", "New Zealand"], c: 2 }
+];
+
+const hardDB = [
+    { q: "Most runs in a single ODI World Cup match?", a: ["Rohit Sharma", "Martin Guptill", "Chris Gayle", "David Warner"], c: 1 },
+    { q: "Only bowler to take 10 wickets in a single Test match?", a: ["Jim Laker", "Anil Kumble", "Ajaz Patel", "All of these"], c: 3 },
+    { q: "First captain to win a Test series in England for India?", a: ["Ajit Wadekar", "Kapil Dev", "Sunil Gavaskar", "Sourav Ganguly"], c: 0 },
+    { q: "Who scored the first double century in ODI cricket?", a: ["Sachin Tendulkar", "Belinda Clark", "Virender Sehwag", "Rohit Sharma"], c: 1 },
+    { q: "First cricketer to take 500 wickets in Test cricket?", a: ["Shane Warne", "Murali", "McGrath", "Courtney Walsh"], c: 3 },
+    { q: "Who has the most centuries in T20 international cricket?", a: ["Rohit Sharma", "Babar Azam", "Glenn Maxwell", "Both 0 & 2"], c: 3 },
+    { q: "First wicketkeeper to score a Test double century?", a: ["Adam Gilchrist", "Kumar Sangakkara", "Taslim Arif", "MS Dhoni"], c: 2 }
+];
+
+const greedQuestions = [
+    { q: "Who is the youngest captain to win an ICC trophy?", a: ["MS Dhoni", "Kapil Dev", "Ricky Ponting", "Imran Khan"], c: 1 },
+    { q: "Which Indian bowler took a hat-trick on World Cup debut?", a: ["Chetan Sharma", "Mohammed Shami", "Zaheer Khan", "Ashish Nehra"], c: 0 },
+    { q: "Won the ICC World Cup without losing a single match?", a: ["India (2024)", "Australia (2007)", "West Indies (1975)", "All of these"], c: 3 },
+    { q: "Most wickets in a single IPL season?", a: ["Dwayne Bravo", "Harshal Patel", "Both 0 & 1", "Lasith Malinga"], c: 2 },
+    { q: "Only bowler with a 5-wicket haul in men's T20 Asia Cup?", a: ["Jasprit Bumrah", "Bhuvneshwar Kumar", "Rashid Khan", "Nabi"], c: 1 }
+];
+
+    // --- GAME LOGIC ---
+    let currentIdx = 0;
+    let greedMode = false;
+    let greedStep = 0;
+    let questionPool = [];
+
+    const shuffle = (arr) => arr.sort(() => Math.random() - 0.5);
+
+    function initializeQuestionPool() {
+        // 3 Easy + 5 Mid + 7 Hard = Total 15
+        questionPool = [...shuffle(easyDB), ...shuffle(midDB), ...shuffle(hardDB)];
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        const q = greedMode ? greedQuestions[greedStep] : questionPool[currentIdx];
+        const num = greedMode ? greedStep + 1 : currentIdx + 1;
+        const total = greedMode ? 5 : 15;
+
+        document.getElementById('progress').innerText = greedMode ? `GREED: ${num}/5` : `Q ${num}/15`;
+        document.getElementById('question-text').innerText = q.q;
+        
+        const grid = document.getElementById('options-grid');
+        grid.innerHTML = '';
+        q.a.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'btn-option p-5 rounded-2xl text-left text-sm font-medium';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(i, btn);
+            grid.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(idx, btn) {
+        const q = greedMode ? greedQuestions[greedStep] : questionPool[currentIdx];
+        const btns = document.querySelectorAll('.btn-option');
+        
+        if (idx === q.c) {
+            btn.classList.add('correct');
+            btns.forEach(b => b.disabled = true);
+            playCorrectSound();
+            setTimeout(() => {
+                if(greedMode) {
+                    greedStep++;
+                    if(greedStep >= 5) finishQuiz(); else loadQuestion();
+                } else {
+                    currentIdx++;
+                    if (currentIdx < 15) loadQuestion(); else finishQuiz();
+                }
+            }, 800);
+        } else {
+            btn.classList.add('wrong');
+            btns[q.c].classList.add('correct');
+            btns.forEach(b => b.disabled = true);
+            playWrongSound();
+            setTimeout(() => document.getElementById('death-screen').classList.remove('hidden'), 800);
+        }
+    }
+
+    // --- LIFELINES (Auto-Lock in Greed) ---
+    function disableLifelines() {
+        const lls = ['ll-5050', 'll-skip', 'll-poll', 'll-greed'];
+        lls.forEach(id => {
+            const el = document.getElementById(id);
+            el.disabled = true;
+            el.classList.add('opacity-20', 'cursor-not-allowed', 'grayscale');
+            el.onclick = null;
+        });
+    }
+
+    function use5050() {
+        if (greedMode) return;
+        document.getElementById('ll-5050').disabled = true;
+        document.getElementById('ll-5050').classList.add('opacity-30');
+        const q = questionPool[currentIdx];
+        const btns = document.querySelectorAll('.btn-option');
+        let count = 0;
+        [0,1,2,3].sort(()=>Math.random()-0.5).forEach(i => {
+            if(i !== q.c && count < 2) { btns[i].classList.add('hide-option'); btns[i].disabled = true; count++; }
+        });
+    }
+
+    function useSkip() {
+        if (greedMode) return;
+        document.getElementById('ll-skip').disabled = true;
+        document.getElementById('ll-skip').classList.add('opacity-30');
+        currentIdx++;
+        if (currentIdx < 15) loadQuestion(); else finishQuiz();
+    }
+
+    function usePoll() {
+        if (greedMode) return;
+        document.getElementById('ll-poll').disabled = true;
+        document.getElementById('ll-poll').classList.add('opacity-30');
+        
+        const btns = document.querySelectorAll('.btn-option');
+        const q = questionPool[currentIdx];
+        
+        btns.forEach((b, i) => {
+            let v = 0;
+            if (currentIdx < 8) { 
+                // EASY & MID: Sach bolti hai public
+                v = (i === q.c) ? Math.floor(Math.random() * 15) + 70 : Math.floor(Math.random() * 8);
+            } else {
+                // HARD: 5/7 questions mein dhoka! 😈
+                let shouldLie = (currentIdx % 7 < 5); 
+                if (shouldLie) {
+                    let fakeCorrect = (q.c + 1) % 4; 
+                    v = (i === fakeCorrect) ? 68 : (i === q.c ? 12 : 10);
+                } else {
+                    v = (i === q.c) ? 48 : 17;
+                }
+            }
+
+            b.innerHTML += `
+                <div class="poll-label" style="display:flex; justify-content:space-between; font-size:9px; margin-top:5px; color:rgba(255,255,255,0.6);">
+                    <span>Public Opinion</span>
+                    <span>${v}%</span>
+                </div>
+                <div class="poll-container" style="height:5px; background:rgba(255,255,255,0.05); border-radius:10px; margin-top:2px;">
+                    <div class="poll-fill" style="width:${v}%; height:100%; background:linear-gradient(90deg, #60a5fa, #c084fc); border-radius:10px;"></div>
+                </div>`;
+        });
+    }
+
+    function triggerGreed() {
+        closeGreedPopup();
+        greedMode = true;
+        disableLifelines(); // Full lock on Greed Mode
+        document.getElementById('greed-indicator').classList.remove('hidden');
+        document.getElementById('quiz-card').classList.add('greed-glow');
+        loadQuestion();
+    }
+
+    function finishQuiz() {
+        document.getElementById('quiz-card').classList.add('hidden');
+        document.getElementById('lifelines-container').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+    }
+
+    function resetGame() { location.reload(); }
+    function showGreedPopup() { if(!greedMode) document.getElementById('greed-modal').classList.remove('hidden'); }
+    function closeGreedPopup() { document.getElementById('greed-modal').classList.add('hidden'); }
+
+    function goToIndex() {
+        window.location.href = 'index.html';
+    }
+    
+    window.onload = initializeQuestionPool;
+    </script>
+    </body>
+    </html>
